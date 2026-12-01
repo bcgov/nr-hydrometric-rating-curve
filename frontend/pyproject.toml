@@ -3,6 +3,7 @@ name = "rctool"
 version = "1.0.0"
 authors = ["Project maintainers (please use GitHub Issues) <noreply@invalid.local>"]
 description = ""
+license = "Apache-2.0"
 
 [tool.poetry.dependencies]
 python = ">=3.13,<3.15"
