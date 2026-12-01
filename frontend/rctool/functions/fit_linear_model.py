@@ -50,9 +50,8 @@ def fit_linear_model(df, offset, label, weighted=None, intersect_points=None, *a
         [np.array(df_data["H"])[-1], unw_best[-1]],
     ]
 
-    # set uncertianty to %
-    df_data["U"] = df_data["U"].apply(lambda x: x / 100.0)
-    # set weights as 1 - % unc
+    # U is already a decimal fraction (0.10 = 10%), as asked on the import page
+    # set weights as 1 - fractional unc
     df_data["W"] = df_data["U"].apply(lambda x: 1 - x)
 
     # try weighting

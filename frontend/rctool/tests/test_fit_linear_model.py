@@ -27,7 +27,7 @@ def _make_df(n: int = 12, offset: float = 0.0, seed: int = 42) -> pd.DataFrame:
     # discharge follows approximate power law Q = 1.5 * (H - offset)^2.3
     discharge = 1.5 * (stage - offset) ** 2.3 * (1 + rng.normal(0, 0.05, n))
     discharge = np.clip(discharge, 0.001, None)
-    uncertainty = rng.uniform(5.0, 20.0, n)       # percent
+    uncertainty = rng.uniform(0.05, 0.20, n)    # decimal fraction
     comments = [f"mmt {i}" for i in range(n)]
     datetimes = pd.date_range("2023-01-01", periods=n, freq="ME").astype(str).tolist()
     toggle = ["checked"] * n
@@ -125,8 +125,8 @@ class TestWeightedVsUnweighted:
         """Weighted and unweighted fits should generally produce different constants."""
         # Use a dataset with highly variable uncertainty to make weights matter
         df = _make_df(n=20, seed=7)
-        df.loc[:9, "uncertainty"] = 1.0    # very certain — first half
-        df.loc[10:, "uncertainty"] = 50.0  # very uncertain — second half
+        df.loc[:9, "uncertainty"] = 0.01   # very certain — first half
+        df.loc[10:, "uncertainty"] = 0.50   # very uncertain — second half
 
         _, param_unw = fit_linear_model(df, offset=0.0, label="u", weighted=None)
         _, param_wgt = fit_linear_model(df, offset=0.0, label="w", weighted=True)
@@ -236,3 +236,16 @@ class TestEdgeCases:
         lower_H = mdl_param["seg_bounds"][0][0]
         upper_H = mdl_param["seg_bounds"][1][0]
         assert lower_H <= upper_H
+
+
+class TestWeightsUseFractionalUncertainty:
+    """Uncertainty is a decimal fraction; weight = 1 - U (issue #444)."""
+
+    def test_weights_not_divided_twice(self):
+        df = _make_df(n=20, seed=7)
+        df["uncertainty"] = 0.10
+        df.loc[10:, "uncertainty"] = 0.50
+        _, unw = fit_linear_model(df, offset=0.0, label="u", weighted=None)
+        _, wgt = fit_linear_model(df, offset=0.0, label="w", weighted=True)
+        # with the double divide, weights were ~0.999 vs ~0.995 and fits matched to <0.1%
+        assert abs(wgt["const"] - unw["const"]) > 1e-3 * unw["const"]
