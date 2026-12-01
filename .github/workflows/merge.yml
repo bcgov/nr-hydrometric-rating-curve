@@ -109,8 +109,7 @@ jobs:
           tags: test
           target: ${{ needs.vars.outputs.pr }}
 
-  # PROD on every merge. For PROD only on releases, comment out deploy-prod and
-  # promote-prod below; release.yml then handles PROD.
+  # PROD on every merge.
   deploy-prod:
     name: Deploy (PROD)
     needs: [promote-test, vars]
