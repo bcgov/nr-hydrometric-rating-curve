@@ -22,7 +22,7 @@ RUN pip install . && \
 
 
 ### APP IMAGE ###
-FROM nginx:1.31.9
+FROM nginx:1.31.10
 
 # copy project
 COPY --from=builder /app/staticfiles /static

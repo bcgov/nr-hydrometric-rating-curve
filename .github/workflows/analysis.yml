@@ -106,6 +106,8 @@ jobs:
       - name: Install requirements
         run: |
             pip install . xhtml2pdf pytest-django pytest-cov
+      - name: Check for uncommitted migrations
+        run: python manage.py makemigrations --check --dry-run
       - name: Run tests with coverage
         run: |
             pytest --cov=rctool --cov-report=term-missing --cov-report=xml --cov-fail-under=80

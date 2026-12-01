@@ -30,6 +30,8 @@ spec:
         - name: {{ include "rctool.fullname" . }}
           persistentVolumeClaim:
             claimName: {{ include "rctool.fullname" . }}
+        - name: tmp
+          emptyDir: {}
       containers:
           - name: {{ include "rctool.fullname" . }}
             {{- if .Values.rctool.containerSecurityContext }}
@@ -62,6 +64,8 @@ spec:
                 value: 'https://*.apps.silver.devops.gov.bc.ca,https://*.apps.silver.devops.gov.bc.ca,https://hydra.nrs.gov.bc.ca'
               - name: MPLCONFIGDIR
                 value: /opt/matplotlib
+              - name: SQLITE_DB_PATH
+                value: /tmp/db.sqlite3
             ports:
               - name: http
                 containerPort: {{ .Values.rctool.service.targetPort }}
@@ -86,13 +90,18 @@ spec:
               initialDelaySeconds: 60
               periodSeconds: 60
               timeoutSeconds: 5
-            resources: # this is optional
+            resources:
               requests:
                 cpu: 50m
                 memory: 350Mi
+              limits:
+                cpu: 500m
+                memory: 1Gi
             volumeMounts:
               - name: {{ include "rctool.fullname" . }}
                 mountPath: /opt/matplotlib
+              - name: tmp
+                mountPath: /tmp
       {{- with .Values.rctool.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
