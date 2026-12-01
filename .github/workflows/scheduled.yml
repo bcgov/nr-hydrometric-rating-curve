@@ -15,14 +15,13 @@ jobs:
     runs-on: ubuntu-26.04
     name: Penetration Tests
     permissions:
-      issues: write
+      contents: read
+      security-events: write
     env:
       URL: ${{ github.event.repository.name }}-test-frontend.apps.silver.devops.gov.bc.ca
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: ZAP Scan
-        uses: zaproxy/action-full-scan@3c58388149901b9a03b7718852c5ba889646c27c # v0.13.0
+        uses: bcgov/actions/scan-url@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
         with:
-          allow_issue_writing: true
-          issue_title: "ZAP Security Report"
-          token: ${{ secrets.GITHUB_TOKEN }}
-          target: https://${{ env.URL }}
+          url: https://${{ env.URL }}
