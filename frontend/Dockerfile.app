@@ -39,8 +39,7 @@ ENV LANG=C.UTF-8 \
 # Copy app and set permissions (read all, write db.sqlite3)
 WORKDIR /app
 COPY . /app
-RUN python manage.py makemigrations --noinput && \
-    touch ./db.sqlite3 && \
+RUN touch ./db.sqlite3 && \
     chmod 666 ./db.sqlite3
 
 # Use a generic non-root user for security (OpenShift will override with a random UID)
