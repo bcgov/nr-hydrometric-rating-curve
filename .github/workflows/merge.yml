@@ -94,6 +94,7 @@ jobs:
   promote-test:
     name: Promote Images (TEST)
     needs: [deploy-test, vars]
+    if: ${{ !failure() && !cancelled() && needs.deploy-test.result == 'success' && needs.vars.result == 'success' }}
     permissions:
       packages: write
     runs-on: ubuntu-26.04
@@ -113,6 +114,7 @@ jobs:
   deploy-prod:
     name: Deploy (PROD)
     needs: [promote-test, vars]
+    if: ${{ !failure() && !cancelled() && needs.promote-test.result == 'success' && needs.vars.result == 'success' }}
     permissions:
       contents: read
       packages: read
@@ -128,6 +130,7 @@ jobs:
   promote-prod:
     name: Promote Images (PROD)
     needs: [deploy-prod, vars]
+    if: ${{ !failure() && !cancelled() && needs.deploy-prod.result == 'success' && needs.vars.result == 'success' }}
     permissions:
       packages: write
     runs-on: ubuntu-slim
