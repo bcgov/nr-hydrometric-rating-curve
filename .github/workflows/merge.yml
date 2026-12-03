@@ -3,9 +3,10 @@ name: Merge
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - ".github/ISSUE_TEMPLATE/*"
-      - "**.md"
+    paths:
+      - "frontend/**"
+      - "charts/**"
+      - ".github/workflows/.deployer.yml"
   workflow_dispatch:
 
 concurrency:
@@ -18,9 +19,7 @@ jobs:
   vars:
     name: Set Variables
     outputs:
-      fork: ${{ steps.source.outputs.fork }}
-      # Exactly one is set: tracker runs only on internal merges, source sets pr only on fork merges
-      pr: ${{ steps.tracker.outputs.pr }}${{ steps.source.outputs.pr }}
+      pr: ${{ steps.tracker.outputs.pr }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     permissions:
@@ -30,30 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Fork runners get a read-only token and publish to the fork's GHCR, so a fork
-      # merge has no trusted :PR# image in ghcr.io/bcgov to promote (see issue #386).
-      - name: Detect fork merge
-        id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          pulls=$(gh api "repos/${REPO}/commits/${{ github.sha }}/pulls")
-          is_fork='((.head.repo.full_name // "") | ascii_downcase) != ($repo | ascii_downcase)'
-          fork=$(jq -r --arg repo "$REPO" "[.[] | ${is_fork}] | any" <<<"$pulls")
-          # Fork merge only: the fork PR's number, which the rebuild is tagged with
-          pr=""
-          if [ "$fork" = "true" ]; then
-            pr=$(jq -r --arg repo "$REPO" "map(select(${is_fork})) | .[0].number" <<<"$pulls")
-          fi
-          {
-            echo "fork=${fork}"
-            echo "pr=${pr}"
-          } | tee -a "$GITHUB_OUTPUT"
-
       # Resolve PR number and images for squash merges to main
       - name: Resolve Images & PR
-        if: steps.source.outputs.fork != 'true'
         id: tracker
         uses: bcgov/actions/image-tracker@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
         with:
@@ -61,24 +38,9 @@ jobs:
             frontend
             rctool
 
-  # Fork merge only: build main, tagged with the PR number so it flows through
-  # deploy/promote like any other PR build.
-  builds:
-    name: Builds (fork merge)
-    needs: [vars]
-    if: needs.vars.outputs.fork == 'true'
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/.builder.yml
-    with:
-      tags: ${{ needs.vars.outputs.pr }}
-
   deploy-test:
     name: Deploy (TEST)
-    needs: [vars, builds]
-    # builds is skipped on internal merges
-    if: ${{ !failure() }}
+    needs: [vars]
     permissions:
       contents: read
       packages: read
@@ -94,7 +56,6 @@ jobs:
   promote-test:
     name: Promote Images (TEST)
     needs: [deploy-test, vars]
-    if: ${{ !failure() && !cancelled() }}
     permissions:
       packages: write
     runs-on: ubuntu-26.04
@@ -114,7 +75,6 @@ jobs:
   deploy-prod:
     name: Deploy (PROD)
     needs: [promote-test, vars]
-    if: ${{ !failure() && !cancelled() }}
     permissions:
       contents: read
       packages: read
@@ -130,7 +90,6 @@ jobs:
   promote-prod:
     name: Promote Images (PROD)
     needs: [deploy-prod, vars]
-    if: ${{ !failure() && !cancelled() }}
     permissions:
       packages: write
     runs-on: ubuntu-slim
