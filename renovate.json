@@ -3,5 +3,18 @@
   "description": "Presets from https://github.com/bcgov/renovate-config",
   "extends": [
     "github>bcgov/renovate-config#2026.10.29"
+  ],
+  "packageRules": [
+    {
+      "description": "Canary group: 0-day wait for bcgov/actions and bcgov/actions-openshift updates",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "bcgov/actions",
+        "bcgov/actions-openshift"
+      ],
+      "minimumReleaseAge": null
+    }
   ]
 }
