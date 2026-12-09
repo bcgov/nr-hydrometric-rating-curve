@@ -111,7 +111,7 @@ jobs:
       - name: Resolve images
         id: tracker
         if: github.event_name == 'pull_request'
-        uses: bcgov/actions/image-tracker@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+        uses: bcgov/actions/image-tracker@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
         with:
           packages: |
             frontend
@@ -122,7 +122,7 @@ jobs:
       ### Deploy
       - name: Interrupt deployments (PR only)
         if: github.event_name == 'pull_request'
-        uses: bcgov/actions-openshift/oc-runner@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+        uses: bcgov/actions-openshift/oc-runner@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         with:
           oc_namespace: ${{ secrets.oc_namespace }}
           oc_token: ${{ secrets.oc_token }}
@@ -140,7 +140,7 @@ jobs:
       - name: Deploy Helm chart
         id: deploy
         if: github.event_name != 'pull_request' || steps.tracker.outcome == 'success'
-        uses: bcgov/actions-openshift/oc-runner@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+        uses: bcgov/actions-openshift/oc-runner@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         with:
           oc_namespace: ${{ secrets.oc_namespace }}
           oc_token: ${{ secrets.oc_token }}
