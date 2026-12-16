@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - uses: bcgov/actions-openshift/cert-keeper@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+      - uses: bcgov/actions-openshift/cert-keeper@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         with:
           hostname: hydra.nrs.gov.bc.ca
           route_name: ${{ github.event.repository.name }}-vanity-url
