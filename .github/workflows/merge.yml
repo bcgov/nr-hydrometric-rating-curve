@@ -32,7 +32,7 @@ jobs:
       # Resolve PR number and images for squash merges to main
       - name: Resolve Images & PR
         id: tracker
-        uses: bcgov/actions/image-tracker@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+        uses: bcgov/actions/image-tracker@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           packages: |
             frontend
