@@ -46,10 +46,5 @@ jobs:
         uses: bcgov/actions/workflow-notifier@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           title: "Cert Keeper failed"
-          notify_author: "true"
-          notify_codeowners: "never"
-          # Interim static assignee: this repo has no CODEOWNERS file and
-          # the pinned workflow-notifier does not re-notify CODEOWNERS on
-          # reused issues yet (bcgov/actions#425). After that releases,
-          # add CODEOWNERS and switch to notify_codeowners: always.
-          notify_users: "DerekRoberts"
+          notify_author: "false"
+          notify_codeowners: "always"
