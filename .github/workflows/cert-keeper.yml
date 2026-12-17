@@ -48,3 +48,6 @@ jobs:
           title: "Cert Keeper failed"
           notify_author: "true"
           notify_codeowners: "never"
+          # Static assignee: reused issues only comment, so the assignee
+          # is who gets notified on subsequent failures.
+          notify_users: "DerekRoberts"
