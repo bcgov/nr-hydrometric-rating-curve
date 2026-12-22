@@ -28,6 +28,11 @@ CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS", "http://localhost"
     ","
 )
 
+# Only send cookies over HTTPS, except in local development (DEBUG=True) over HTTP.
+# The messages cookie follows SESSION_COOKIE_SECURE.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
