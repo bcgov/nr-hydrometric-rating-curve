@@ -378,6 +378,12 @@ def autofit_data(
     return rc_dict, sidepanel_message
 
 
+def _render_import(request, context):
+    """Render the import page with its form, so the user can (re)submit it."""
+    context["form"] = import_rc_data()
+    return render(request, "rctool/rctool/import/rctool_import.html", parse_context(context))
+
+
 def rctool_develop_initialize(request):
     context = {}
 
@@ -393,7 +399,7 @@ def rctool_develop_initialize(request):
                 df = pd.read_json(io.StringIO(session_content))
             except Exception as e:
                 messages.error(request, "Error: session file could not be parsed.")
-                return render(request, "rctool/rctool/import/rctool_import.html", parse_context(context))
+                return _render_import(request, context)
             
 
             # preprocess data from previous session
@@ -479,7 +485,7 @@ def rctool_develop_initialize(request):
             except Exception as e:
                 messages.error(request, "Error: CSV file could not be parsed.")
                 
-                return render(request, "rctool/rctool/import/rctool_import.html", parse_context(context))
+                return _render_import(request, context)
 
             # convert first row to lower case
             field_df_raw.columns = [x.lower() for x in field_df_raw.columns]
@@ -509,10 +515,11 @@ def rctool_develop_initialize(request):
             )
         else:
             messages.error(request, "Error: incorrect input session type.")
+            return _render_import(request, context)
 
     else:
         # redirect to import as no data was passed
-        return render(request, "rctool/rctool/import/rctool_import.html", parse_context(context))
+        return _render_import(request, context)
 
     context["rc_data"] = None
     context["table_dict"] = {
