@@ -18,6 +18,7 @@ from io import StringIO
 import numpy as np
 import pandas as pd
 import pytest
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -127,6 +128,15 @@ class TestUrlSmokeTests(TestCase):
         """GET on export/initialize should return 200 with an empty export form."""
         resp = self.client.get(reverse("rctool_export_initialize"))
         self.assertEqual(resp.status_code, 200)
+
+
+class TestSecureCookies(TestCase):
+    def test_csrf_cookie_is_secure(self):
+        resp = self.client.get(reverse("rctool_import", args=[0]))
+        self.assertTrue(resp.cookies["csrftoken"]["secure"])
+
+    def test_messages_cookie_is_secure(self):
+        self.assertTrue(settings.SESSION_COOKIE_SECURE)
 
 
 # ---------------------------------------------------------------------------
