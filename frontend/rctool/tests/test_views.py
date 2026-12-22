@@ -221,6 +221,41 @@ class TestDevelopInitializeNewSession(TestCase):
 
 
 # ---------------------------------------------------------------------------
+# rctool_develop_initialize — requests that fall back to the import page
+# ---------------------------------------------------------------------------
+
+class TestDevelopInitializeFallsBackToImport(TestCase):
+    def _assert_import_page(self, resp, message=None):
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, "rctool/rctool/import/rctool_import.html")
+        # Without this field the page would resubmit with no session type
+        self.assertContains(resp, 'name="input_session_type"')
+        if message:
+            self.assertContains(resp, message)
+
+    def test_get(self):
+        self._assert_import_page(self.client.get(reverse("rctool_develop_initialize")))
+
+    def test_missing_or_unknown_session_type(self):
+        for data in ({}, {"input_session_type": "bogus"}):
+            with self.subTest(data=data):
+                resp = self.client.post(reverse("rctool_develop_initialize"), data)
+                self._assert_import_page(resp, "Error: incorrect input session type.")
+
+    def test_unparseable_content(self):
+        for session_type, message in (
+            ("new", "Error: CSV file could not be parsed."),
+            ("load", "Error: session file could not be parsed."),
+        ):
+            with self.subTest(session_type=session_type):
+                resp = self.client.post(
+                    reverse("rctool_develop_initialize"),
+                    {"input_session_type": session_type, "csv_content": "", "session_content": ""},
+                )
+                self._assert_import_page(resp, message)
+
+
+# ---------------------------------------------------------------------------
 # rctool_develop_initialize — load session (round-trip)
 # ---------------------------------------------------------------------------
 
