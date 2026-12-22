@@ -22,6 +22,8 @@ http {
 
     large_client_header_buffers 4 32k;             # Buffer size for large headers
 
+    server_tokens off;                             # Don't advertise the nginx version
+
     server {
 
         # Proxy buffer settings for performance
@@ -52,20 +54,28 @@ http {
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; # Forward client IP
             proxy_set_header X-Forwarded-Proto $scheme; # Forward protocol (http/https)
             proxy_set_header X-Real-IP $remote_addr; # Forward real client IP
+
+            # Django sends these too; drop its copies so each header appears once
+            proxy_hide_header X-Content-Type-Options;
+            proxy_hide_header X-Frame-Options;
         }
 
         # Security headers for improved browser protection
+        # "always" includes error responses (4xx/5xx), which add_header skips by default
 
         # Prevents browsers from MIME-sniffing a response away from the declared Content-Type.
         # Helps reduce the risk of drive-by downloads and some XSS attacks.
-        add_header X-Content-Type-Options nosniff;
+        add_header X-Content-Type-Options nosniff always;
 
         # Prevents the site from being displayed in a frame or iframe.
         # Protects against clickjacking attacks.
-        add_header X-Frame-Options DENY;
+        add_header X-Frame-Options DENY always;
 
         # Enables the browser's built-in XSS protection and tells it to block the page if an attack is detected.
         # Note: Modern browsers may ignore this header, but it is harmless to include.
-        add_header X-XSS-Protection "1; mode=block";
+        add_header X-XSS-Protection "1; mode=block" always;
+
+        # Tells browsers to use HTTPS only for this host for one year (ignored over plain HTTP).
+        add_header Strict-Transport-Security "max-age=31536000" always;
     }
 }
