@@ -2134,5 +2134,5 @@ pdf = ["xhtml2pdf"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.13,<3.15"
-content-hash = "98c87d8709f81585abd7ffb991da69265eb701a75711166724ade549d00cac6b"
+python-versions = ">=3.13,<3.16"
+content-hash = "539cacd4d2782e0841b7fcafebd367ca35d5aa05a952a1d0944dd0233c819499"
