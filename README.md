@@ -20,7 +20,7 @@ The HydRA app is hosted in the BC Gov GitHub organization and is available [here
 
 ## Managing the app packages
 
-After cloning the repository, use the `poetry` python package manager to install the dependencies by running `poetry install` from the `frontend` directory. To update the dependencies, run `poetry update` or edit the `pyproject.toml` file.
+After cloning the repository, use [`uv`](https://docs.astral.sh/uv/) to install the dependencies by running `uv sync` from the `frontend` directory. To update the dependencies, run `uv lock --upgrade` or edit `frontend/pyproject.toml` and run `uv lock`.
 
 ## Running the app locally
 
@@ -52,14 +52,14 @@ The project uses [`pytest`](https://pytest.org) with [`pytest-django`](https://p
 
 ```bash
 # from the frontend/ directory
-pip install . xhtml2pdf pytest-django pytest-cov
+uv sync --extra pdf --group dev
 
 # run all tests with coverage
 DEBUG=False \
   ALLOWED_HOSTS='localhost,' \
   CSRF_TRUSTED_ORIGINS='http://localhost' \
   SECRET_KEY='local_dev_key' \
-  pytest
+  uv run pytest
 ```
 
 ### With Docker
