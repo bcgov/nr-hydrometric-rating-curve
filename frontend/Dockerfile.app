@@ -14,10 +14,13 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Setup venv and install requirements
-COPY pyproject.toml ./
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
 COPY rctool/ ./rctool
-RUN python -m venv /venv && \
-    pip install ".[pdf]" --no-cache-dir
+COPY rctool_project/ ./rctool_project
+ENV UV_PROJECT_ENVIRONMENT=/venv
+RUN uv sync --frozen --no-dev --extra pdf --no-cache
 
 
 ### APP IMAGE ###

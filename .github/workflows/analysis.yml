@@ -97,6 +97,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: frontend/uv.lock
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -104,13 +109,11 @@ jobs:
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libcairo2-dev
       - name: Install requirements
-        run: |
-            pip install . xhtml2pdf pytest-django pytest-cov
+        run: uv sync --frozen --extra pdf --group dev
       - name: Check for uncommitted migrations
-        run: python manage.py makemigrations --check --dry-run
+        run: uv run python manage.py makemigrations --check --dry-run
       - name: Run tests with coverage
-        run: |
-            pytest --cov=rctool --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+        run: uv run pytest --cov=rctool --cov-report=term-missing --cov-report=xml --cov-fail-under=80
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7
@@ -142,6 +145,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: frontend/uv.lock
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -149,11 +157,10 @@ jobs:
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libcairo2-dev
       - name: Install requirements
-        run: |
-            pip install . xhtml2pdf pytest-django pytest-cov pytest-playwright
+        run: uv sync --frozen --extra pdf --group dev
       - name: Get installed Playwright version
         id: playwright-version
-        run: echo "version=$(python -c 'from importlib.metadata import version as v; print(v("playwright"))')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(uv run python -c 'from importlib.metadata import version as v; print(v("playwright"))')" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -165,13 +172,12 @@ jobs:
       # every time, so install-deps still has to run either way.
       - name: Install Playwright browsers (cache miss)
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: playwright install --with-deps chromium
+        run: uv run playwright install --with-deps chromium
       - name: Install Playwright OS dependencies (cache hit)
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: playwright install-deps chromium
+        run: uv run playwright install-deps chromium
       - name: Run Playwright tests
-        run: |
-            pytest -m playwright --no-cov
+        run: uv run pytest -m playwright --no-cov
 
   # ==========================================================================
   # WARNING: This job acts as the required merge gate for this workflow.

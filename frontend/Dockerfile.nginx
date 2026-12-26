@@ -12,12 +12,15 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # install requirements
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 WORKDIR /app
-COPY manage.py poetry.lock pyproject.toml ./
+COPY manage.py uv.lock pyproject.toml ./
 COPY rctool/ ./rctool/
 COPY rctool_project/ ./rctool_project/
 COPY static/ ./static/
-RUN pip install . && \
+ENV UV_PROJECT_ENVIRONMENT=/venv \
+    PATH="/venv/bin:$PATH"
+RUN uv sync --frozen --no-dev --no-cache && \
     python manage.py collectstatic
 
 
