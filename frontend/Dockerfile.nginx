@@ -20,7 +20,7 @@ COPY rctool_project/ ./rctool_project/
 COPY static/ ./static/
 ENV UV_PROJECT_ENVIRONMENT=/venv \
     PATH="/venv/bin:$PATH"
-RUN uv sync --frozen --no-dev --no-cache && \
+RUN uv sync --locked --no-dev --no-cache && \
     python manage.py collectstatic
 
 

@@ -108,7 +108,7 @@ jobs:
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libcairo2-dev
       - name: Install requirements
-        run: uv sync --frozen --extra pdf --group dev
+        run: uv sync --locked --extra pdf --group dev
       - name: Check for uncommitted migrations
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Run tests with coverage
@@ -155,7 +155,7 @@ jobs:
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libcairo2-dev
       - name: Install requirements
-        run: uv sync --frozen --extra pdf --group dev
+        run: uv sync --locked --extra pdf --group dev
       - name: Get installed Playwright version
         id: playwright-version
         run: echo "version=$(uv run python -c 'from importlib.metadata import version as v; print(v("playwright"))')" >> "$GITHUB_OUTPUT"

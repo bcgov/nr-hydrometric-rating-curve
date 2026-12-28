@@ -20,7 +20,7 @@ COPY pyproject.toml uv.lock ./
 COPY rctool/ ./rctool
 COPY rctool_project/ ./rctool_project
 ENV UV_PROJECT_ENVIRONMENT=/venv
-RUN uv sync --frozen --no-dev --extra pdf --no-cache
+RUN uv sync --locked --no-dev --extra pdf --no-cache
 
 
 ### APP IMAGE ###
