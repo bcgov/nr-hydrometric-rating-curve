@@ -22,6 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: ZAP Scan
-        uses: bcgov/actions/scan-url@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+        uses: bcgov/actions/scan-url@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           url: https://${{ env.URL }}
