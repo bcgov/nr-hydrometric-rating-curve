@@ -1,34 +1,39 @@
-[tool.poetry]
+[project]
 name = "rctool"
 version = "1.0.0"
-authors = ["Project maintainers (please use GitHub Issues) <noreply@invalid.local>"]
 description = ""
 license = "Apache-2.0"
+authors = [{ name = "Project maintainers (please use GitHub Issues)", email = "noreply@invalid.local" }]
+requires-python = ">=3.13,<3.16"
+dependencies = [
+    "django>=6.0.0,<7.0.0",
+    "scikit-learn>=1.4.1,<2.0.0",
+    "scipy>=1.12.0,<2.0.0",
+    "pandas>=3.0.0,<4.0.0",
+    "lmfit>=1.2.2,<2.0.0",
+    "matplotlib>=3.8.3,<4.0.0",
+    "gunicorn>=27.0.0,<28.0.0",
+    "pip>=26.1.1,<27.0.0",
+    "setuptools>=84.0.0,<85.0.0",
+    "numpy>=2.2.2,<3.0.0",
+    "xhtml2pdf>=0.2.11,<0.3.0",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.13,<3.16"
-django = "^6.0.0"
-scikit-learn = "^1.4.1"
-scipy = "^1.12.0"
-pandas = "^3.0.0"
-lmfit = "^1.2.2"
-matplotlib = "^3.8.3"
-gunicorn = "^27.0.0"
-pip = "^26.1.1"
-setuptools = "^84.0.0"
-numpy = "^2.2.2"
-xhtml2pdf = "^0.2.11"
-
-[tool.poetry.extras]
-pdf = ["xhtml2pdf"]
+[project.optional-dependencies]
+pdf = ["xhtml2pdf>=0.2.11,<0.3.0"]
 all = ["pycairo"]
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^9.0.0"
-pytest-django = "^4.9.0"
-pytest-cov = "^7.0.0"
-pytest-playwright = "^0.10.0"
+[dependency-groups]
+dev = [
+    "pytest>=9.0.0,<10.0.0",
+    "pytest-django>=4.9.0,<5.0.0",
+    "pytest-cov>=7.0.0,<8.0.0",
+    "pytest-playwright>=0.10.0,<0.11.0",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["rctool*", "rctool_project*"]
