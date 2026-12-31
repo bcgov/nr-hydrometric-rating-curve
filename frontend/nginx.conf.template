@@ -77,5 +77,8 @@ http {
 
         # Tells browsers to use HTTPS only for this host for one year (ignored over plain HTTP).
         add_header Strict-Transport-Security "max-age=31536000" always;
+
+        # Prevents other origins from embedding this app's responses (addresses ZAP 90004-1).
+        add_header Cross-Origin-Resource-Policy same-origin always;
     }
 }
