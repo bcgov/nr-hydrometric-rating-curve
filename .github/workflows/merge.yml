@@ -6,7 +6,7 @@ on:
     paths:
       - "frontend/**"
       - "charts/**"
-      - ".github/workflows/.deployer.yml"
+      - ".github/workflows/merge.yml"
   workflow_dispatch:
 
 concurrency:
@@ -41,17 +41,21 @@ jobs:
   deploy-test:
     name: Deploy (TEST)
     needs: [vars]
+    environment: test
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: read
-    uses: ./.github/workflows/.deployer.yml
-    secrets:
-      oc_namespace: ${{ secrets.OC_NAMESPACE }}
-      oc_token: ${{ secrets.OC_TOKEN }}
-    with:
-      environment: test
-      tag: ${{ needs.vars.outputs.pr }}
-      params: --set global.autoscaling=true --set rctool.pdb.enabled=true --set frontend.pdb.enabled=true --set-string frontend.gunicorn.logLevel=debug
+    steps:
+      - name: Deploy Helm chart
+        uses: bcgov/actions-openshift/deployer-helm@e8dfd50e58c5b6b512ec89b93809040327ee177e # v1.1.0
+        with:
+          oc_namespace: ${{ secrets.OC_NAMESPACE }}
+          oc_server: https://api.silver.devops.gov.bc.ca:6443
+          oc_token: ${{ secrets.OC_TOKEN }}
+          environment: test
+          tag: ${{ needs.vars.outputs.pr }}
+          params: --set global.autoscaling=true --set rctool.pdb.enabled=true --set frontend.pdb.enabled=true --set-string frontend.gunicorn.logLevel=debug
 
   promote-test:
     name: Promote Images (TEST)
@@ -75,17 +79,21 @@ jobs:
   deploy-prod:
     name: Deploy (PROD)
     needs: [promote-test, vars]
+    environment: prod
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: read
-    uses: ./.github/workflows/.deployer.yml
-    secrets:
-      oc_namespace: ${{ secrets.OC_NAMESPACE }}
-      oc_token: ${{ secrets.OC_TOKEN }}
-    with:
-      environment: prod
-      tag: ${{ needs.vars.outputs.pr }}
-      params: --set global.autoscaling=true --set rctool.pdb.enabled=true --set frontend.pdb.enabled=true
+    steps:
+      - name: Deploy Helm chart
+        uses: bcgov/actions-openshift/deployer-helm@e8dfd50e58c5b6b512ec89b93809040327ee177e # v1.1.0
+        with:
+          oc_namespace: ${{ secrets.OC_NAMESPACE }}
+          oc_server: https://api.silver.devops.gov.bc.ca:6443
+          oc_token: ${{ secrets.OC_TOKEN }}
+          environment: prod
+          tag: ${{ needs.vars.outputs.pr }}
+          params: --set global.autoscaling=true --set rctool.pdb.enabled=true --set frontend.pdb.enabled=true
 
   promote-prod:
     name: Promote Images (PROD)

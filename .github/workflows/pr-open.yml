@@ -29,20 +29,40 @@ jobs:
     needs: [builds]
     # Skip deployment for fork PRs targeting upstream where repository secrets are stripped
     if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: read
-    uses: ./.github/workflows/.deployer.yml
-    secrets:
-      oc_namespace: ${{ secrets.OC_NAMESPACE }}
-      oc_token: ${{ secrets.OC_TOKEN }}
-    with:
-      tag: ${{ github.event.pull_request.head.sha }}
-      triggers: |
-        frontend/
-        charts/
-        .github/workflows/.deployer.yml
-      params: --set global.secrets.persist=false --set-string frontend.gunicorn.logLevel=debug
+    outputs:
+      triggered: ${{ steps.deploy.outputs.triggered }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Resolve images
+        id: tracker
+        uses: bcgov/actions/image-tracker@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
+        with:
+          packages: |
+            frontend
+            rctool
+          repository: ${{ github.repository }}
+          revision: ${{ github.event.pull_request.head.sha }}
+
+      - name: Deploy Helm chart
+        id: deploy
+        if: steps.tracker.outcome == 'success'
+        uses: bcgov/actions-openshift/deployer-helm@e8dfd50e58c5b6b512ec89b93809040327ee177e # v1.1.0
+        with:
+          oc_namespace: ${{ secrets.OC_NAMESPACE }}
+          oc_server: https://api.silver.devops.gov.bc.ca:6443
+          oc_token: ${{ secrets.OC_TOKEN }}
+          release: ${{ github.event.repository.name }}-${{ github.event.number }}
+          tag: ${{ github.event.pull_request.head.sha }}
+          triggers: |
+            frontend/
+            charts/
+            .github/workflows/pr-open.yml
+          params: --set global.secrets.persist=false --set-string frontend.gunicorn.logLevel=debug
 
   comment:
     name: Deployment Links
